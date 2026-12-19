@@ -1,6 +1,6 @@
 # agents
 
-Personal configuration for AI coding agents (Claude Code and compatible tools), shared across projects.
+Personal configuration for AI coding agents, shared across projects.
 
 ## Contents
 
@@ -17,6 +17,9 @@ Personal configuration for AI coding agents (Claude Code and compatible tools), 
 - `agents/claude/REVIEWER.md` — subagent that works in a pair with a coder: writes the tests before the coder implements, then reviews the code against the planner's quality criteria (taken only from `AGENTS.md`/`CLAUDE.md`) in a loop with the coder until all criteria pass; reports to its planner (Sonnet, `xhigh` effort).
 - `agents/claude/RESEARCHER.md` — subagent that explores the documentation, the codebase or the web as its planner asks, and reports to the planner (Haiku, `xhigh` effort).
 - `agents/codex/` — the same five agents as `.toml` files for Codex (`orchestrator.toml`, `planner.toml`, `coder.toml`, `reviewer.toml`, `researcher.toml`).
+- `agents/mistral/` — the same five agents as TOML files for Mistral Vibe.
+  All use `mistral-large-4-0`; thinking is `xhigh` for orchestrator and
+  planner, `high` for coder and reviewer, and `low` for researcher.
 - `agents/opencode/` — the same five agents as `.md` files for OpenCode. All use `opencode-go/deepseek-v4.1-flash`, with the effort set in the model variant: `max` for the orchestrator and planner, `high` for the coder and reviewer, `low` for the researcher. The orchestrator is a primary agent, the others are subagents. The plan mode and build mode lines are reworded, because OpenCode has no mode switch for custom agents.
 - `setup.sh` — installs this repo into `~/.agents` and symlinks it into each supported tool's config directory.
 
@@ -33,9 +36,18 @@ It links `AGENTS.md`, `memory/`, `skills/` and `agents/` into `~/.agents`, then 
 - `~/.claude/CLAUDE.md`
 - `~/.pi/AGENTS.md`
 - `~/.codex/AGENTS.md`
+- `~/.vibe/AGENTS.md`
 - `~/.cursor/AGENTS.md`
 - `~/.config/opencode/AGENTS.md`
 
-Each tool loads its linked `AGENTS.md`/`CLAUDE.md` as global instructions, its linked `memory/` directory as remembered context, its linked `skills/` directory as available skills and its linked `agents/` directory as available agents. Each tool's `agents/` links to its own subfolder: `~/.claude/agents` → `agents/claude/`, `~/.codex/agents` → `agents/codex/`, `~/.config/opencode/agents` → `agents/opencode/`. Pi and Cursor get no `agents/` link.
+Each tool loads its linked `AGENTS.md`/`CLAUDE.md` as global
+instructions, its linked `skills/` directory as available skills and its
+linked `agents/` directory as available agents. The linked `memory/`
+directory is available for the agent to read when `AGENTS.md` asks it to;
+it is not automatically loaded by every tool. Each tool's `agents/` links
+to its own subfolder: `~/.claude/agents` → `agents/claude/`,
+`~/.codex/agents` → `agents/codex/`, `~/.vibe/agents` → `agents/mistral/`,
+`~/.config/opencode/agents` → `agents/opencode/`. Pi and Cursor get no
+`agents/` link.
 
 **Warning:** the script is destructive. It deletes `~/.agents` entirely before recreating it, and for each target it removes any pre-existing `memory/`, `skills/` and `agents/` folders (if they're real directories, not symlinks) before replacing them with symlinks. Back up any local changes under those paths first.

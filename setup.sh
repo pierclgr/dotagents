@@ -21,6 +21,7 @@ TARGETS=(
   ".claude:CLAUDE.md:claude"
   ".pi:AGENTS.md:"
   ".codex:AGENTS.md:codex"
+  ".vibe:AGENTS.md:mistral"
   ".cursor:AGENTS.md:"
   ".config/opencode:AGENTS.md:opencode"
 )

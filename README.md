@@ -18,8 +18,8 @@ Personal configuration for AI coding agents, shared across projects.
 - `agents/claude/RESEARCHER.md` — subagent that explores the documentation, the codebase or the web as its planner asks, and reports to the planner (Haiku, `xhigh` effort).
 - `agents/codex/` — the same five agents as `.toml` files for Codex (`orchestrator.toml`, `planner.toml`, `coder.toml`, `reviewer.toml`, `researcher.toml`).
 - `agents/mistral/` — the same five agents as TOML files for Mistral Vibe.
-  All use `mistral-large-4-0`; thinking is `xhigh` for orchestrator and
-  planner, `high` for coder and reviewer, and `low` for researcher.
+  All use `mistral-large-4-0`; thinking is `high` for orchestrator and
+  planner, coder and reviewer, and `low` for researcher.
 - `agents/opencode/` — the same five agents as `.md` files for OpenCode. All use `opencode-go/deepseek-v4.1-flash`, with the effort set in the model variant: `max` for the orchestrator and planner, `high` for the coder and reviewer, `low` for the researcher. The orchestrator is a primary agent, the others are subagents. The plan mode and build mode lines are reworded, because OpenCode has no mode switch for custom agents.
 - `setup.sh` — installs this repo into `~/.agents` and symlinks it into each supported tool's config directory.
 

@@ -65,6 +65,8 @@ it. Leave already staged deletions unchanged. Keep deleted files in the overview
 table, marked as staged, but exclude them from the review queue and review count.
 For PR or branch targets, review deletions as usual and do not stage them.
 
+Skip empty `__init__.py` files in the review queue; keep them in the overview table, marked as skipped.
+
 Build the final order in five blocks. Tests and documentation always come after all source code, even when the import order puts them first:
 1. **Source code, top-down.** The reversed `python` list, then the code files in other languages from `other` (JS/TS, Go, Rust, Java, shell, SQL, ...), without test files. For those other languages, read the imports yourself and apply the same rule: a file comes before every changed file it imports, directly or through unchanged files; files in a cycle stay together; ties go by path.
 2. **Deleted files**, from `deleted` (PR or branch targets only).

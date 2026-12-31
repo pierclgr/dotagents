@@ -2,7 +2,7 @@
 name: assisted-code-review
 description: >-
   Guide the user through their review of a PR, branch, or uncommitted changes,
-  one file at a time, top-down: callers before dependencies. Show a table of all
+  one file at a time, bottom-up: dependencies before callers. Show a table of all
   changed files with summaries, then present each file with possible issues,
   answer questions, and move on when the user says so. For uncommitted changes,
   stage deleted files immediately without user review; stage other files after
@@ -19,7 +19,7 @@ compatibility: >-
 
 The user reviews the code; you assist. You set the order, show each file, point out possible issues and answer questions. The user decides when a file is done.
 
-The order is top-down: review files that use other changed files before their dependencies, so the user sees how the pieces fit together first.
+The order is bottom-up: review files before the changed files that use them, so the user already knows each dependency when they reach its callers.
 
 ## 1. Pick the target
 
@@ -52,7 +52,7 @@ python3 ~/.claude/skills/assisted-code-review/scripts/review_order.py
 python3 ~/.claude/skills/assisted-code-review/scripts/review_order.py --base <base> --head <head>
 ```
 With no arguments it reads the uncommitted changes: staged, unstaged and untracked. It prints JSON:
-- `python`: changed Python files in bottom-up order; reverse this list for top-down review. Each has `path`, `status`, `old_path` (renames), `depends_on` (changed files it imports, directly or through unchanged files) and `cycle` (files in the same import cycle; they stay next to each other).
+- `python`: changed Python files in bottom-up order, ready to use as is. Each has `path`, `status`, `old_path` (renames), `depends_on` (changed files it imports, directly or through unchanged files) and `cycle` (files in the same import cycle; they stay next to each other).
 - `other`: changed non-Python files, not sorted.
 - `deleted`: deleted files.
 - `unparsed`: Python files whose imports could not be read (e.g. syntax errors). Read their imports yourself and move them if needed.
@@ -68,9 +68,9 @@ For PR or branch targets, review deletions as usual and do not stage them.
 Skip empty `__init__.py` files in the review queue; keep them in the overview table, marked as skipped.
 
 Build the final order in five blocks. Tests and documentation always come after all source code, even when the import order puts them first:
-1. **Source code, top-down.** The reversed `python` list, then the code files in other languages from `other` (JS/TS, Go, Rust, Java, shell, SQL, ...), without test files. For those other languages, read the imports yourself and apply the same rule: a file comes before every changed file it imports, directly or through unchanged files; files in a cycle stay together; ties go by path.
+1. **Source code, bottom-up.** The `python` list, then the code files in other languages from `other` (JS/TS, Go, Rust, Java, shell, SQL, ...), without test files. For those other languages, read the imports yourself and apply the same rule: a file comes after every changed file it imports, directly or through unchanged files; files in a cycle stay together; ties go by path.
 2. **Deleted files**, from `deleted` (PR or branch targets only).
-3. **Tests, top-down.** Test files taken out of block 1, in the same top-down order, followed by their non-code fixtures (e.g. YAML or JSON data under a test folder). A test file is a file in a `tests/`, `test/` or `__tests__/` folder, or a file named like `test_*`, `*_test.*`, `*.test.*`, `*.spec.*` or `conftest.py`.
+3. **Tests, bottom-up.** Test files taken out of block 1, in the same bottom-up order, followed by their non-code fixtures (e.g. YAML or JSON data under a test folder). A test file is a file in a `tests/`, `test/` or `__tests__/` folder, or a file named like `test_*`, `*_test.*`, `*.test.*`, `*.spec.*` or `conftest.py`.
 4. **Documentation**: `*.md`, `*.rst` and files in a `docs/` folder (README, AGENTS.md, CLAUDE.md, guides, ...).
 5. **Other non-code files** from `other`: configs, data, lock files, etc.
 
@@ -87,8 +87,8 @@ Then show the table, using this format:
 
 | # | Path              | Change   | Summary                                 |
 |---|-------------------|----------|-----------------------------------------|
-| 1 | `src/pkg/api.py`  | added    | HTTP API. New `/limits` endpoint.         |
-| 2 | `src/pkg/core.py` | modified | Math helpers. Adds `clamp()` for the API. |
+| 1 | `src/pkg/core.py` | modified | Math helpers. Adds `clamp()` for the API. |
+| 2 | `src/pkg/api.py`  | added    | HTTP API. New `/limits` endpoint.         |
 ```
 - Target: `PR #42 "<title>"`, `` branch `x` vs `main` `` or `uncommitted changes`.
 - Change: `added`, `modified`, `deleted` or `renamed` (for renames, write `old → new` in the Path column).
@@ -108,7 +108,7 @@ Present the current file in this format, then stop and wait for the user:
 
 **What it is:** <role of the file in the codebase>
 **What changed:** <the change in plain words; name relevant changed files,
-e.g. "uses `clamp()` from #2", even if they have not been reviewed yet>
+e.g. "uses `clamp()` from #1">
 
 **Possible issues:**
 - `<path>:<line>`: <problem>. <why it matters>
